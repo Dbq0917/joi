@@ -5,3 +5,6 @@ The benchmarks in this folder are there to do performance regression testing. Th
 Run it first with `npm run bench-update` to establish a baseline then run `npm run bench` or `npm test` to compare your modifications to the baseline.
 
 Significant (> 10% by default) are put in colors in the report, the rest should be fairly obvious.
+
+Run `npm run cache` to benchmark the schema cache against uncached validation. The report
+includes the entry count, hit rate, latency ratio, and retained memory.

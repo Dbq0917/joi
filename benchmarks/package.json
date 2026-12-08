@@ -4,6 +4,7 @@
     "test": "npm run bench",
     "bench": "node ./bench.js --compare results.json",
     "bench-update": "npm run bench -- --save results.json",
+    "cache": "node --expose-gc ./cache.js",
     "full-bench": "npm run bench-update -- --joi @hapi/joi && npm test"
   },
   "dependencies": {

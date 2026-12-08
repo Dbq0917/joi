@@ -569,7 +569,7 @@ declare namespace Joi {
 
   interface CacheConfiguration {
     /**
-     * Provisions a simple LRU cache for caching simple inputs (`undefined`, `null`, strings, numbers, and booleans).
+     * Provisions an LRU cache for caching inputs by content (`undefined`, `null`, strings, numbers, booleans, bigints, arrays, and plain objects).
      */
     provision(options?: CacheProvisionOptions): void;
   }

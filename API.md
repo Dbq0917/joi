@@ -158,11 +158,13 @@ const result = Joi.attempt('4', Joi.number()); // result -> 4
 
 ### `cache.provision([options])`
 
-Provisions a simple LRU cache for caching simple inputs (`undefined`, `null`, strings, numbers, and
-booleans) where:
+Provisions an LRU cache for caching inputs by content where:
 - `options` - optional settings:
     - `max` - number of items to store in the cache before the least used items are dropped.
       Defaults to `1000`.
+
+Primitive values are matched directly. Objects and arrays are matched by their structure, so a
+newly created object with the same content as a previously validated value is a cache hit.
 
 ### `checkPreferences(prefs)`
 
@@ -555,7 +557,10 @@ failures) of incoming inputs where:
   is provisioned by using [`cache.provision()`](#cacheprovisionoptions) internally.
 
 Note that deciding which inputs to cache is left to the cache implementation. The built-in
-cache will only store simple values such as `undefined`, `null`, strings, numbers, and booleans.
+cache stores `undefined`, `null`, strings, numbers, booleans, bigints, arrays, and plain objects. Object
+keys are compared by content rather than by reference. Values that cannot be represented
+faithfully, such as values containing functions, symbols, cyclic references, or very deep
+nesting, are not cached.
 Any changes to the schema after `any.cache()` is called will disable caching on the resulting
 schema. this means that if `.cache()` is not the last statement in a schema definition, caching
 will be disabled.
@@ -583,6 +588,9 @@ class {
 ```
 
 Note that `key` and `value` can be anything including objects, array, etc. It is recommended to limit the size of the cache when validating external data in order to prevent an attacker from increasing the process memory usage by sending large amount of different data to validate.
+
+The built-in cache clones values when reading them, so mutating a returned validation result
+does not change future cache hits.
 
 #### `any.cast(to)`
 
