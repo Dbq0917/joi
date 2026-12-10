@@ -1006,10 +1006,11 @@ describe('number', () => {
             const schema = Joi.number().precision(4);
             Helper.validate(schema, [
                 [1.5, true, 1.5],
-                [0.12345, true, 0.1235],
+                [0.12345, true, 0.1234],
+                [-0.12345, true, -0.1234],
                 [123456, true, 123456],
-                [123456.123456, true, 123456.1235],
-                ['123456.123456', true, 123456.1235],
+                [123456.123456, true, 123456.1234],
+                ['123456.123456', true, 123456.1234],
                 ['abc', false, {
                     message: '"value" must be a number',
                     path: [],
@@ -1034,9 +1035,75 @@ describe('number', () => {
             Helper.validate(schema, [
                 [-0.1, false, '"value" must be greater than or equal to 0'],
                 [-0.01, false, '"value" must be greater than or equal to 0'],
-                [-0.001, true, 0],
+                [-0.001, false, '"value" must be greater than or equal to 0'],
                 [-0.123, false, '"value" must be greater than or equal to 0'],
                 [-0.0456, false, '"value" must be greater than or equal to 0']
+            ]);
+        });
+
+        it('truncates consistently for positive and negative numbers', () => {
+
+            const schema = Joi.number().precision(1);
+            Helper.validate(schema, [
+                [1.25, true, 1.2],
+                [1.29, true, 1.2],
+                [-1.25, true, -1.2],
+                [-1.29, true, -1.2],
+                [1.2, true, 1.2],
+                [-1.2, true, -1.2]
+            ]);
+
+            Helper.validate(Joi.number().precision(0), [
+                [3.6, true, 3],
+                [-3.6, true, -3]
+            ]);
+        });
+
+        it('truncates exponential notation', () => {
+
+            Helper.validate(Joi.number().precision(2), [
+                [1e-7, true, 0],
+                [-1e-7, true, 0]
+            ]);
+
+            Helper.validate(Joi.number().precision(9), [
+                [1.2345e-7, true, 1.23e-7],
+                [-1.2345e-7, true, -1.23e-7]
+            ]);
+        });
+
+        it('reports converted values', () => {
+
+            const { value, debug } = Joi.number().precision(1).validate(1.25, { debug: true });
+            expect(value).to.equal(1.2);
+            expect(debug.filter((entry) => entry.type === 'value')).to.equal([
+                { type: 'value', by: 'base', from: 1.25, to: 1.2, path: [] }
+            ]);
+        });
+
+        it('validates the limits against the original value', () => {
+
+            Helper.validate(Joi.number().min(1.3).precision(1), [
+                [1.25, false, '"value" must be greater than or equal to 1.3'],
+                [1.29, false, '"value" must be greater than or equal to 1.3'],
+                [1.3, true, 1.3]
+            ]);
+
+            Helper.validate(Joi.number().max(1.2).precision(1), [
+                [1.24, false, '"value" must be less than or equal to 1.2'],
+                [1.2, true, 1.2]
+            ]);
+        });
+
+        it('validates limits against values changed by later rules', () => {
+
+            const schema = Joi.number()
+                .precision(1)
+                .custom((value) => value - 1)
+                .min(1.25);
+
+            Helper.validate(schema, [
+                [1.25, false, '"value" must be greater than or equal to 1.25']
             ]);
         });
     });

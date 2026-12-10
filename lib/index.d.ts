@@ -1505,6 +1505,8 @@ declare namespace Joi {
     /**
      * Specifies the maximum number of decimal places where:
      * @param limit - the maximum number of decimal places allowed.
+     *
+     * When conversion is enabled, additional decimal places are truncated toward zero.
      */
     precision(limit: number): this;
 

@@ -2135,7 +2135,8 @@ Generates a schema object that matches a number data type (as well as strings th
 By default, it only allows safe numbers, see [`number.unsafe()`](#numberunsafeenabled).
 
 If the validation `convert` option is on (enabled by default), a string will be converted to a `number` if specified. Also, if
-`convert` is on and `number.precision()` is used, the value will be converted to the specified `precision` as well.
+`convert` is on and `number.precision()` is used, the value will be converted to the specified `precision` as well by
+truncating any additional decimal places toward zero.
 
 `Infinity` and `-Infinity` are invalid by default, you can change that behavior by calling `allow(Infinity, -Infinity)`.
 
@@ -2275,6 +2276,9 @@ Possible validation errors: [`number.positive`](#numberpositive-1)
 
 Specifies the maximum number of decimal places where:
 - `limit` - the maximum number of decimal places allowed.
+
+When `convert` is enabled, values with more decimal places are truncated toward zero before any other rules are applied.
+Range limits are validated against the submitted value, so truncation cannot move a value across a limit.
 
 ```js
 const schema = Joi.number().precision(2);
